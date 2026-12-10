@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -276,19 +276,17 @@
       <!-- ============================= MOBILE GATE ============================= -->
       <section class="screen screen--mobile" id="screen-mobile" data-screen="mobile">
         <div class="mobile-shell">
-          <span class="studio-badge studio-badge--mobile">
-            <img src="%BASE_URL%images/logo.png" alt="Alyona Games" />
-          </span>
-          <span class="micro-label" data-i18n="mobile.eyebrow">DESKTOP EXPERIENCE</span>
+          <h1 class="game-title mobile-title" aria-label="Cosmic Galaxy">
+            <span class="game-title__cosmic" data-text="COSMIC">COSMIC</span>
+            <span class="game-title__galaxy" data-text="GALAXY">GALAXY</span>
+            <span class="game-title__spark game-title__spark--a" aria-hidden="true"></span>
+            <span class="game-title__spark game-title__spark--b" aria-hidden="true"></span>
+          </h1>
           <h2 class="screen-title" data-i18n="mobile.title">DESKTOP ONLY</h2>
           <p class="mobile-text" data-i18n="mobile.text">
             COSMIC GALAXY is designed for desktop computers and laptops with a keyboard. Open the game on a larger
             screen to join the battle.
           </p>
-          <div class="mobile-keys" aria-hidden="true">
-            <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>Space</kbd><kbd>L-Ctrl</kbd><kbd>Esc</kbd>
-          </div>
-          <p class="micro-label" data-i18n="mobile.hint">KEYBOARD REQUIRED</p>
         </div>
       </section>
         <div class="overlay settings-overlay--app" id="settings-overlay" hidden>
@@ -320,8 +318,8 @@
                         <label class="setting-row__label" for="modal-music-volume" data-i18n="settings.musicVolume">Music volume</label>
                       </div>
                       <div class="slider-wrap">
-                        <input type="range" class="slider" id="modal-music-volume" min="0" max="100" step="1" value="20" />
-                        <span class="slider-value" id="modal-music-volume-value">20%</span>
+                        <input type="range" class="slider" id="modal-music-volume" min="0" max="100" step="1" value="25" />
+                        <span class="slider-value" id="modal-music-volume-value">25%</span>
                       </div>
                     </div>
                   </div>
@@ -394,20 +392,15 @@
 
         <div class="overlay fullscreen-hint-overlay" id="fullscreen-hint-overlay" hidden>
           <div class="overlay__backdrop" aria-hidden="true"></div>
-          <div class="panel fullscreen-hint-panel" role="dialog" aria-modal="true" aria-labelledby="fullscreen-hint-title">
-            <span class="micro-label" data-i18n="fullscreenHint.eyebrow">CONTROLS</span>
-            <h2 class="panel__title fullscreen-hint__title" id="fullscreen-hint-title" data-i18n="fullscreenHint.title">CONTROL RECOMMENDATION</h2>
-            <div class="fullscreen-hint__body">
-              <p data-i18n="fullscreenHint.body1">For the most accurate and comfortable mouse control, we recommend playing in fullscreen mode.</p>
-              <p data-i18n="fullscreenHint.body2">In windowed mode the mouse cursor can leave the browser window, which may occasionally cause control issues.</p>
-              <p data-i18n="fullscreenHint.body3">Press the "Fullscreen" button to expand the game to fill your screen.</p>
+          <div class="panel fullscreen-hint-panel" role="alertdialog" aria-modal="true" aria-labelledby="fullscreen-hint-title" aria-describedby="fullscreen-hint-body">
+            <span class="micro-label" data-i18n="fullscreenHint.eyebrow">FULLSCREEN MODE</span>
+            <h2 class="panel__title fullscreen-hint__title" id="fullscreen-hint-title" data-i18n="fullscreenHint.title">FULLSCREEN MODE</h2>
+            <div class="fullscreen-hint__body" id="fullscreen-hint-body">
+              <p data-i18n="fullscreenHint.body">Fullscreen mode is required for the best gaming experience. We'll switch to fullscreen when you continue.</p>
             </div>
             <div class="panel__actions panel__actions--row fullscreen-hint__actions">
-              <button type="button" class="btn btn--ghost" id="btn-fullscreen-hint-dismiss">
-                <span data-i18n="fullscreenHint.gotIt">GOT IT</span>
-              </button>
-              <button type="button" class="btn btn--primary" id="btn-fullscreen-hint-go">
-                <span data-i18n="fullscreenHint.fullscreen">FULLSCREEN</span>
+              <button type="button" class="btn btn--primary btn--lg" id="btn-fullscreen-hint-go">
+                <span data-i18n="fullscreenHint.ok">OK</span>
               </button>
             </div>
           </div>

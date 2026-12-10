@@ -19,7 +19,7 @@ Cosmic Galaxy is a fully client-side browser arcade shooter inspired by the clas
 - **Bonus lives** at score thresholds (50k / 125k / 225k / 350k / 500k, then every 150k; max 9 lives), plus rare physical ONE UP pickups.
 - **Pause with music handling**: Esc / HUD pause button / tab visibility pauses the game and the soundtrack together; the level-complete modal holds the simulation *without* stopping the music, so the track keeps playing over the victory screen and into the next level.
 - **Full RU/EN localization** switched live (menu + settings only), persisted in `localStorage`.
-- **Settings**: music on/off + volume, sound effects on/off + volume, language, fullscreen. Defaults for new players: music 20%, effects 50%; user changes are saved and restored on the next launch.
+- **Settings**: music on/off + volume, sound effects on/off + volume, language, fullscreen. Defaults for new players: music 25%, effects 50%; user changes are saved and restored on the next launch.
 - **Installable PWA**: manifest, icons (incl. maskable), auto-updating service worker, offline app shell, runtime-cached soundtrack.
 - **Desktop-first**: a dedicated "Desktop only" screen appears on touch/narrow devices.
 - **Automatic deployment** to GitHub Pages via GitHub Actions on every push to `main`.
@@ -58,7 +58,7 @@ Common boss mechanics:
 | `Left Ctrl` / `Right Ctrl` or **right mouse button** | Launch missile (edge-triggered, if stocked) |
 | `Esc` or HUD pause button | Pause / resume |
 
-Mouse control: while the cursor is over the game canvas, the ship smoothly tracks it (vertical movement stays inside the lower zone); hold the left button to fire, right-click to launch a missile. A first-run fullscreen hint recommends fullscreen for accurate mouse control.
+Mouse control: while the cursor is over the game canvas, the ship smoothly tracks it (vertical movement stays inside the lower zone); hold the left button to fire, right-click to launch a missile. A mandatory per-session fullscreen prompt appears on every new tab/session; confirming it (OK) requests fullscreen, and the player may exit fullscreen anytime via the HUD button — the prompt is not shown again in that session.
 
 ## Gameplay mechanics
 
@@ -73,7 +73,7 @@ Mouse control: while the cursor is over the game canvas, the ship smoothly track
 
 Settings live in the menu/HUD settings modal and are saved to `localStorage` (`cosmic-galaxy.settings.v1`):
 
-- **Music** on/off and **Music volume** slider (default **20%** for new players).
+- **Music** on/off and **Music volume** slider (default **25%** for new players).
 - **Sound effects** on/off and **Effects volume** slider (default **50%** for new players). The SFX bus runs hotter than the music bus internally (×2.2, capped at 2.4) through a master compressor, so equal slider values sound comparably loud.
 - **Language** RU/EN, **Fullscreen** toggle.
 
@@ -89,7 +89,7 @@ Defaults apply only when no saved settings exist (or a field is missing/invalid)
 - **HTML5 Canvas 2D** for the game field; DOM HUD above it (no per-frame DOM churn)
 - **Web Audio API** — decoded CDN music through gain/compressor graph; locally synthesized SFX
 - **vite-plugin-pwa** (Workbox) — generated manifest + service worker, runtime caching
-- **localStorage** for settings, records, and the fullscreen-hint flag
+- **localStorage** for settings and records; **sessionStorage** for the per-session fullscreen-prompt confirmation
 - **GitHub Actions → GitHub Pages** for deployment
 - System font stacks only (Segoe UI / Arial Black / Consolas…), no webfonts
 
@@ -106,7 +106,7 @@ npm install   # install dependencies
 npm run dev   # dev server → http://localhost:5173
 ```
 
-Open the printed URL, click **Start game**, dismiss the fullscreen hint, and play. The first-run fullscreen hint appears once; it is remembered in `localStorage` (`cosmic-galaxy.fullscreenHintSeen.v1`).
+Open the printed URL, click **OK** on the fullscreen prompt (it appears on every new tab/session), then **Start game** and play. Confirmation is remembered only for the current tab session in `sessionStorage` (`cosmic-galaxy.fullscreenPromptConfirmed.session.v1`); the legacy one-time `localStorage` flag is removed on boot.
 
 ## Production build
 
@@ -179,15 +179,15 @@ To verify the subpath layout locally, build with e.g. `BASE_PATH=/cosmic-galaxy/
 - **One bullet object.** `Game.bullet` is the single cannon shot; the next can only spawn after the previous resolves.
 - **Two kinds of pause.** Explicit pause (Esc/HUD/tab-hidden) stops the loop *and* the music, resuming from the saved position. The level-complete modal uses `suspendForModal()`, which holds only the simulation — the music source is never touched, so there is no silence under the modal and no restart/fade when continuing.
 - **Pooled particles** (fixed pool, no per-frame allocation spikes) and a master audio compressor guarding against clipping when effects overlap.
-- **Fail-soft audio/storage.** A failed track is skipped; total music failure never blocks gameplay. Corrupt/missing `localStorage` data falls back to defaults (music 20%, SFX 50%).
-- **Storage keys:** `cosmic-galaxy.settings.v1` (language, music, SFX, volumes), `cosmic-galaxy.records.v1` (best score, last score/level), `cosmic-galaxy.fullscreenHintSeen.v1`.
+- **Fail-soft audio/storage.** A failed track is skipped; total music failure never blocks gameplay. Corrupt/missing `localStorage` data falls back to defaults (music 25%, SFX 50%).
+- **Storage keys:** `cosmic-galaxy.settings.v1` (language, music, SFX, volumes), `cosmic-galaxy.records.v1` (best score, last score/level), `cosmic-galaxy.fullscreenPromptConfirmed.session.v1` (sessionStorage only).
 - **Mobile gate.** `src/utils/device.js` detects coarse pointers / narrow viewports and shows the "Desktop only" screen instead of the game.
 
 ## Localization
 
 - Strings live in `src/i18n/locales/ru.json` and `en.json`; static markup uses `data-i18n` / `data-i18n-aria`, dynamic code uses `i18n.t()`.
 - Switching language updates the whole UI instantly (no reload) and persists the choice. The switcher appears only in the main menu and settings — not in the HUD, playfield, or pause menu.
-- First launch detects the language from the browser (`ru*` → Russian, otherwise English).
+- The portal may pass `?lang=ru` or `?lang=en` in the URL; that value wins on load (any other present value falls back to English), without rewriting the URL. Without the parameter, the saved manual choice stands, otherwise English. The manual switcher still works and is saved as before.
 - To add a string: add the key to both JSON files and reference it via `data-i18n` in markup or `i18n.t('key')` in code.
 
 ## PWA

@@ -621,16 +621,6 @@ kbd {
   height: auto;
 }
 
-.studio-badge--mobile {
-  padding: 7px 10px;
-  border-radius: 10px;
-  opacity: 1;
-}
-
-.studio-badge--mobile img {
-  width: 132px;
-}
-
 /* ------------------------------- settings -------------------------------- */
 
 .screen-title {
@@ -1443,9 +1433,9 @@ kbd {
 }
 
 .fullscreen-hint-panel {
-  width: min(520px, 100%);
+  width: min(600px, 100%);
   align-items: stretch;
-  padding: 28px 30px 24px;
+  padding: 32px 34px 28px;
   text-align: left;
 }
 
@@ -1679,27 +1669,28 @@ kbd {
   align-items: center;
   max-width: 460px;
   text-align: center;
-  gap: 12px;
+  gap: 14px;
+}
+
+/* Same styling as the desktop main-screen title, fitted to a phone. */
+.mobile-title .game-title__cosmic {
+  font-size: clamp(2.4rem, 11vw, 3.4rem);
+}
+
+.mobile-title .game-title__galaxy {
+  font-size: clamp(2.6rem, 12vw, 3.7rem);
+}
+
+.mobile-shell .screen-title {
+  margin-top: 10px;
 }
 
 .mobile-text {
-  margin: 6px 0 14px;
+  margin: 0;
+  max-width: 34ch;
   color: var(--text-dim);
-  font-size: 0.88rem;
-  line-height: 1.65;
-}
-
-.mobile-keys {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.mobile-keys kbd {
-  font-size: 0.7rem;
-  padding: 4px 8px;
+  font-size: 0.92rem;
+  line-height: 1.6;
 }
 
 /* ------------------------------- animation ------------------------------- */

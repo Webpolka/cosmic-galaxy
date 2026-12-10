@@ -1481,6 +1481,53 @@ export class Game {
     }
   }
 
+  /**
+   * Shared prize badge: dark disc, mint ring, outer halo and an orbiting
+   * spark. Drawn before the pickup's own rotation so the ring stays put
+   * while the icon inside may wobble/spin. Every prize gets it, so a bonus
+   * reads as a bonus at a glance and never as a projectile.
+   */
+  _drawPrizeBadge(ctx, pickup) {
+    const badgePulse = 0.5 + Math.sin(this.time * 6 + pickup.phase) * 0.5; // 0..1
+    const badgeRadius = 30 + badgePulse * 1.8;
+
+    drawGlow(ctx, 0, 0, 52, '#00e5a0', 0.45 + badgePulse * 0.2);
+
+    // Dark disc guarantees contrast against the starfield and effects.
+    const disc = ctx.createRadialGradient(0, 0, 4, 0, 0, badgeRadius);
+    disc.addColorStop(0, 'rgba(6, 34, 28, 0.82)');
+    disc.addColorStop(0.75, 'rgba(4, 24, 24, 0.86)');
+    disc.addColorStop(1, 'rgba(3, 18, 20, 0.88)');
+    ctx.fillStyle = disc;
+    ctx.beginPath();
+    ctx.arc(0, 0, badgeRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Solid mint ring + soft outer halo ring.
+    ctx.strokeStyle = withAlpha('#2bffb0', 0.85 + badgePulse * 0.1);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, badgeRadius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = withAlpha('#7dffe0', 0.28 + badgePulse * 0.22);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, badgeRadius + 5 + badgePulse * 2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Orbiting sparkle on the ring — motion cue that this is a prize.
+    const sparkAngle = this.time * 2.4 + pickup.phase;
+    const sparkX = Math.cos(sparkAngle) * badgeRadius;
+    const sparkY = Math.sin(sparkAngle) * badgeRadius;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = withAlpha('#a9ffe3', 0.9);
+    ctx.beginPath();
+    ctx.arc(sparkX, sparkY, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   _renderPickup(ctx, pickup) {
     ctx.save();
     ctx.translate(pickup.x, pickup.y);
@@ -1490,13 +1537,11 @@ export class Game {
       drawGlow(ctx, 0, 0, 56, '#ffcf6b', pulse);
       drawGlow(ctx, 0, 0, 30, '#fff3c4', pulse * 0.8);
 
-      // Golden capsule with a ship silhouette, echoed by the halo ring.
+      // Shared prize badge behind the capsule (see _drawPrizeBadge).
+      this._drawPrizeBadge(ctx, pickup);
+
+      // Golden capsule with a ship silhouette inside the badge.
       ctx.rotate(Math.sin(pickup.phase) * 0.12);
-      ctx.strokeStyle = withAlpha('#ffe6a8', 0.7);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 26, 0, Math.PI * 2);
-      ctx.stroke();
 
       const gradient = ctx.createRadialGradient(-6, -8, 2, 0, 0, 22);
       gradient.addColorStop(0, '#fffaf0');
@@ -1531,11 +1576,14 @@ export class Game {
       ctx.fillStyle = '#ffffff';
       ctx.shadowColor = '#ff8a3d';
       ctx.shadowBlur = 8;
-      ctx.fillText('ONE UP', 0, 38);
+      ctx.fillText('ONE UP', 0, 46);
       ctx.restore();
     } else if (pickup.kind === 'missile') {
+      // Prize rocket inside the shared badge (see _drawPrizeBadge), so it
+      // cannot be mistaken for an enemy projectile or the player's weapon.
       drawGlow(ctx, 0, 0, 48, '#ffcf6b', pulse);
       drawGlow(ctx, 0, 0, 26, '#fff3c4', pulse * 0.8);
+      this._drawPrizeBadge(ctx, pickup);
 
       const wobble = Math.sin(pickup.phase) * 0.18;
       ctx.rotate(wobble);
@@ -1572,14 +1620,10 @@ export class Game {
       ctx.ellipse(0, 9, 3, 6, 0, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      // Score core: a bright hexagonal star with a spinning halo.
+      // Score core: a bright hexagonal star inside the shared badge.
       drawGlow(ctx, 0, 0, 44, '#ffd873', pulse);
+      this._drawPrizeBadge(ctx, pickup);
       ctx.rotate(pickup.phase * 0.6);
-      ctx.strokeStyle = withAlpha('#ffe6a8', 0.55);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 22, 0, Math.PI * 2);
-      ctx.stroke();
 
       const gradient = ctx.createRadialGradient(0, 0, 2, 0, 0, 15);
       gradient.addColorStop(0, '#fffaf0');

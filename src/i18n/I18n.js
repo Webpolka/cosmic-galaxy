@@ -15,8 +15,8 @@ function interpolate(template, params) {
 }
 
 export class I18n {
-  constructor(lang = 'ru') {
-    this.lang = SUPPORTED.includes(lang) ? lang : 'ru';
+  constructor(lang = 'en') {
+    this.lang = SUPPORTED.includes(lang) ? lang : 'en';
     this.listeners = new Set();
     this.apply();
   }
@@ -33,6 +33,22 @@ export class I18n {
 
     if (typeof value !== 'string') return key;
     return interpolate(value, params);
+  }
+
+  /**
+   * Resolve the initial language at module load, before first paint:
+   * ?lang=ru|en wins, any other present value means English, and only an
+   * absent parameter yields null so callers can use saved settings.
+   */
+  static fromUrl() {
+    try {
+      const param = new URLSearchParams(window.location.search).get('lang');
+      if (param === null) return null;
+      const normalized = param.trim().toLowerCase();
+      return normalized === 'ru' || normalized === 'en' ? normalized : 'en';
+    } catch {
+      return null;
+    }
   }
 
   setLang(lang) {

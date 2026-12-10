@@ -4,10 +4,11 @@ import { AudioManager } from './audio/AudioManager.js';
 import { Game } from './core/Game.js';
 import { I18n } from './i18n/I18n.js';
 import {
-  hasSeenFullscreenHint,
+  clearLegacyFullscreenHintFlag,
+  hasConfirmedFullscreenPrompt,
   loadRecords,
   loadSettings,
-  markFullscreenHintSeen,
+  markFullscreenPromptConfirmed,
   recordResult,
   saveSettings,
 } from './storage/storage.js';
@@ -18,7 +19,10 @@ import { isDesktopDevice } from './utils/device.js';
 import { formatNumber } from './utils/math.js';
 
 const settings = loadSettings();
-const i18n = new I18n(settings.lang);
+// URL ?lang= was already resolved in loadSettings(); assert it once more at
+// the i18n layer before any UI is created, so nothing paints in another
+// language first.
+const i18n = new I18n(I18n.fromUrl() ?? settings.lang);
 const audio = new AudioManager(settings);
 let records = loadRecords();
 
@@ -64,8 +68,11 @@ const modalSfxVolumeValue = document.getElementById('modal-sfx-volume-value');
 const modalFullscreenState = document.getElementById('modal-fullscreen-state');
 const modalFullscreenToggle = document.getElementById('modal-toggle-fullscreen');
 const fullscreenHintOverlay = document.getElementById('fullscreen-hint-overlay');
-const fullscreenHintDismissButton = document.getElementById('btn-fullscreen-hint-dismiss');
 const fullscreenHintGoButton = document.getElementById('btn-fullscreen-hint-go');
+
+// Retire the legacy one-time localStorage flag; the per-session
+// sessionStorage confirmation below is now the only gate.
+clearLegacyFullscreenHintFlag();
 
 const game = new Game({
   canvas: document.getElementById('game-canvas'),
@@ -80,7 +87,7 @@ const game = new Game({
 let currentScreen = 'menu';
 let screenBeforeMobile = 'menu';
 let resizeTimer = 0;
-let fullscreenHintHandled = hasSeenFullscreenHint();
+let fullscreenPromptConfirmed = hasConfirmedFullscreenPrompt();
 
 
 /* ------------------------------ screens -------------------------------- */
@@ -98,6 +105,10 @@ function setScreen(name) {
 function handleDeviceChange() {
   const desktop = isDesktopDevice();
   if (!desktop) {
+    // Mobile gate: the desktop stub is the only thing shown. Any fullscreen
+    // prompt left open from a wider window is dismissed, never stacked
+    // over the stub (and no session confirmation is written for it).
+    fullscreenHintOverlay.hidden = true;
     if (currentScreen !== 'mobile') {
       if (currentScreen === 'game' && game.isRunning) {
         screenBeforeMobile = 'game';
@@ -117,6 +128,8 @@ function handleDeviceChange() {
       if (game.isPaused) pauseOverlay.hidden = false;
     } else {
       setScreen('menu');
+      // Back on desktop: the mandatory prompt is (still) due in this session.
+      if (!fullscreenPromptConfirmed) showFullscreenPrompt();
     }
   }
 }
@@ -124,7 +137,7 @@ function handleDeviceChange() {
 function showMenu() {
   pauseOverlay.hidden = true;
   settingsOverlay.hidden = true;
-  fullscreenHintOverlay.hidden = true;
+  if (fullscreenPromptConfirmed) fullscreenHintOverlay.hidden = true;
   levelCompleteOverlay.hidden = true;
   game.stop();
   setScreen('menu');
@@ -149,6 +162,7 @@ function setLanguage(lang) {
   if (currentScreen === 'mobile') return;
   if (lang !== 'ru' && lang !== 'en') return;
   if (lang === settings.lang) return;
+  if (!fullscreenPromptConfirmed && !fullscreenHintOverlay.hidden) return;
 
   audio.unlock();
   audio.play('menu');
@@ -249,6 +263,7 @@ document.getElementById('btn-hud-pause')?.addEventListener('click', () => {
 let settingsTrigger = null;
 
 function openSettingsModal(trigger) {
+  if (!fullscreenPromptConfirmed && !fullscreenHintOverlay.hidden) return;
   if (!settingsOverlay.hidden) return;
   settingsTrigger = trigger ?? null;
   if (currentScreen === 'game' && game.isRunning && !game.isPaused) {
@@ -323,44 +338,50 @@ function updateRecordLabels() {
   menuLast.textContent = formatNumber(records.lastScore, i18n.lang);
 }
 
-/* ----------------------- first-run fullscreen hint ----------------------- */
+/* ------------------- mandatory fullscreen prompt (per session) ------------------- */
 
-function showFullscreenHint() {
+function showFullscreenPrompt() {
+  // Desktop-only by design: on a mobile/coarse-pointer/narrow viewport the
+  // mobile stub (screen-mobile) is the only gate, never this prompt.
+  if (!isDesktopDevice()) return;
+  if (fullscreenPromptConfirmed) return;
   fullscreenHintOverlay.hidden = false;
+  syncFullscreenControls();
   fullscreenHintGoButton.focus();
 }
 
-function closeFullscreenHintAndStart() {
-  fullscreenHintOverlay.hidden = true;
-  fullscreenHintHandled = true;
-  markFullscreenHintSeen();
-  void startGame();
-}
+// Focus trap: while the prompt is open, Tab can only cycle its single button.
+fullscreenHintOverlay.addEventListener('keydown', (event) => {
+  if (event.code !== 'Tab') return;
+  event.preventDefault();
+  fullscreenHintGoButton.focus();
+});
 
-async function requestFullscreenFromHint() {
-  if (fullscreenHintGoButton.disabled) return;
+async function confirmFullscreenPrompt() {
+  if (fullscreenHintGoButton.disabled || fullscreenPromptConfirmed) return;
   fullscreenHintGoButton.disabled = true;
   try {
-    await enterFullscreen();
-    closeFullscreenHintAndStart();
-  } catch (error) {
-    // Browsers can deny the transition (e.g. permissions policy or an
-    // iframe without allowfullscreen). Keep the hint open so the player
-    // can still dismiss it with GOT IT and play in a window.
-    console.warn('Fullscreen request failed', error);
+    // Inside this click handler (a user gesture), so browsers allow the
+    // transition. A rejection (permissions policy, iframe) must not trap
+    // the player: confirmation is recorded either way, exactly once.
+    await enterFullscreen().catch((error) => {
+      console.warn('Fullscreen request denied; continuing windowed', error);
+    });
   } finally {
+    fullscreenPromptConfirmed = true;
+    markFullscreenPromptConfirmed();
+    fullscreenHintOverlay.hidden = true;
     fullscreenHintGoButton.disabled = false;
     syncFullscreenControls();
   }
 }
 
-fullscreenHintDismissButton.addEventListener('click', closeFullscreenHintAndStart);
-fullscreenHintGoButton.addEventListener('click', requestFullscreenFromHint);
+fullscreenHintGoButton.addEventListener('click', confirmFullscreenPrompt);
 
 /* -------------------------------- flow ---------------------------------- */
 
 async function startGame() {
-  if (!fullscreenHintHandled && !fullscreenHintOverlay.hidden) return;
+  if (!fullscreenPromptConfirmed && !fullscreenHintOverlay.hidden) return;
   pauseOverlay.hidden = true;
   settingsOverlay.hidden = true;
   levelCompleteOverlay.hidden = true;
@@ -375,15 +396,11 @@ async function startGame() {
 
 /** Entry point for the menu Play and game-over Retry buttons. */
 async function requestStartGame() {
-  if (!fullscreenHintHandled && !fullscreenHintOverlay.hidden) return;
-  if (!fullscreenHintHandled && !isFullscreen()) {
-    showFullscreenHint();
+  if (currentScreen === 'mobile' || !isDesktopDevice()) return;
+  if (!fullscreenPromptConfirmed) {
+    if (!fullscreenHintOverlay.hidden) return;
+    showFullscreenPrompt();
     return;
-  }
-  if (!fullscreenHintHandled) {
-    // Already fullscreen (e.g. enabled in Settings): the hint is moot.
-    fullscreenHintHandled = true;
-    markFullscreenHintSeen();
   }
   await startGame();
 }
@@ -502,6 +519,11 @@ document.getElementById('btn-gameover-menu').addEventListener('click', () => {
 
 window.addEventListener('keydown', (event) => {
   if (event.code !== 'Escape' || event.repeat) return;
+  // The mandatory prompt cannot be escaped or dismissed.
+  if (!fullscreenPromptConfirmed && !fullscreenHintOverlay.hidden) {
+    event.preventDefault();
+    return;
+  }
   if (!settingsOverlay.hidden) {
     closeSettingsModal();
     return;
@@ -542,6 +564,10 @@ updateRecordLabels();
 
 if (isDesktopDevice()) {
   setScreen('menu');
+  // Every new tab/session starts with the mandatory prompt, even for
+  // returning players. It is shown once here; the in-session flag is only
+  // written by the OK click itself.
+  if (!fullscreenPromptConfirmed) showFullscreenPrompt();
 } else {
   screenBeforeMobile = 'menu';
   setScreen('mobile');

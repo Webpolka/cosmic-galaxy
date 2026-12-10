@@ -55,12 +55,14 @@
     "back": "Back"
   },
   "fullscreenHint": {
-    "eyebrow": "Controls",
-    "title": "Control recommendation",
+    "eyebrow": "Fullscreen mode",
+    "title": "Fullscreen mode",
+    "body": "Fullscreen mode is required for the best gaming experience. We'll switch to fullscreen when you continue. In fullscreen the mouse cursor stays inside the browser window, so control stays accurate and comfortable. If your browser declines the switch, you can still play in a regular window.",
     "body1": "For the most accurate and comfortable mouse control, we recommend playing in fullscreen mode.",
     "body2": "In windowed mode the mouse cursor can leave the browser window, which may occasionally cause control issues.",
     "body3": "Press the \"Fullscreen\" button to expand the game to fill your screen.",
     "gotIt": "Got it",
+    "ok": "OK",
     "fullscreen": "Fullscreen"
   },
   "pause": {

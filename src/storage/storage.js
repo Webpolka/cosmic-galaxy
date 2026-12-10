@@ -2,21 +2,28 @@ import { STORAGE_KEYS } from '../config/gameConfig.js';
 
 const DEFAULT_RECORDS = Object.freeze({ best: 0, lastScore: 0, lastLevel: 1 });
 
-function detectLanguage() {
+/**
+ * Language explicitly requested by the embedding portal (?lang=ru / ?lang=en).
+ * Returns 'ru' | 'en' for a valid value, 'en' for a present-but-invalid one,
+ * and null when the parameter is absent (callers then fall back further).
+ */
+export function langFromUrl() {
   try {
-    const lang = (navigator.language || 'en').toLowerCase();
-    return lang.startsWith('ru') ? 'ru' : 'en';
+    const param = new URLSearchParams(window.location.search).get('lang');
+    if (param === null) return null;
+    const normalized = param.trim().toLowerCase();
+    return normalized === 'ru' || normalized === 'en' ? normalized : 'en';
   } catch {
-    return 'ru';
+    return null;
   }
 }
 
 export function defaultSettings() {
   return {
-    lang: detectLanguage(),
+    lang: 'en',
     music: true,
     sfx: true,
-    musicVolume: 0.2,
+    musicVolume: 0.25,
     sfxVolume: 0.5,
   };
 }
@@ -50,10 +57,15 @@ function clamp01(value, fallback) {
 export function loadSettings() {
   const defaults = defaultSettings();
   const stored = readJSON(STORAGE_KEYS.settings);
-  if (!stored) return { ...defaults };
+  // Priority: ?lang= in the URL wins over the saved preference; without the
+  // parameter the saved manual choice stands, otherwise English. The URL
+  // value is deliberately not persisted here, so opening the game later
+  // without the parameter returns to the saved/default language.
+  const urlLang = langFromUrl();
+  if (!stored) return { ...defaults, lang: urlLang ?? defaults.lang };
 
   return {
-    lang: stored.lang === 'ru' || stored.lang === 'en' ? stored.lang : defaults.lang,
+    lang: urlLang ?? (stored.lang === 'ru' || stored.lang === 'en' ? stored.lang : defaults.lang),
     music: typeof stored.music === 'boolean' ? stored.music : defaults.music,
     sfx: typeof stored.sfx === 'boolean' ? stored.sfx : defaults.sfx,
     musicVolume: clamp01(stored.musicVolume, defaults.musicVolume),
@@ -66,7 +78,7 @@ export function saveSettings(settings) {
     lang: settings.lang,
     music: Boolean(settings.music),
     sfx: Boolean(settings.sfx),
-    musicVolume: clamp01(settings.musicVolume, 0.2),
+    musicVolume: clamp01(settings.musicVolume, 0.25),
     sfxVolume: clamp01(settings.sfxVolume, 0.5),
   });
 }
@@ -87,19 +99,36 @@ export function loadRecords() {
   };
 }
 
-/** Whether the first-run fullscreen hint has already been dismissed. */
-export function hasSeenFullscreenHint() {
+let sessionFullscreenConfirmedInMemory = false;
+
+/** Drop the legacy one-time localStorage flag so old and new logic cannot conflict. */
+export function clearLegacyFullscreenHintFlag() {
   try {
-    return localStorage.getItem(STORAGE_KEYS.fullscreenHintSeen) === '1';
+    localStorage.removeItem(STORAGE_KEYS.fullscreenHintSeen);
+  } catch {
+    // Storage may be unavailable; the session flag below still governs.
+  }
+}
+
+/**
+ * Whether the player already confirmed the mandatory fullscreen prompt in
+ * this tab session. Uses sessionStorage (per-tab, cleared on close) with an
+ * in-memory fallback when storage access is denied.
+ */
+export function hasConfirmedFullscreenPrompt() {
+  if (sessionFullscreenConfirmedInMemory) return true;
+  try {
+    return sessionStorage.getItem(STORAGE_KEYS.sessionFullscreenConfirmed) === '1';
   } catch {
     return false;
   }
 }
 
-/** Remember that the fullscreen hint was shown and dismissed. */
-export function markFullscreenHintSeen() {
+/** Record confirmation for this tab session only (never localStorage). */
+export function markFullscreenPromptConfirmed() {
+  sessionFullscreenConfirmedInMemory = true;
   try {
-    localStorage.setItem(STORAGE_KEYS.fullscreenHintSeen, '1');
+    sessionStorage.setItem(STORAGE_KEYS.sessionFullscreenConfirmed, '1');
     return true;
   } catch {
     return false;

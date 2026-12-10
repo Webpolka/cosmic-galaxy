@@ -281,5 +281,8 @@ export const TRANSITION = Object.freeze({
 export const STORAGE_KEYS = Object.freeze({
   settings: 'cosmic-galaxy.settings.v1',
   records: 'cosmic-galaxy.records.v1',
+  // Legacy one-time flag key; kept only so it can be removed on boot.
   fullscreenHintSeen: 'cosmic-galaxy.fullscreenHintSeen.v1',
+  // Per-session confirmation of the mandatory fullscreen prompt (sessionStorage).
+  sessionFullscreenConfirmed: 'cosmic-galaxy.fullscreenPromptConfirmed.session.v1',
 });
