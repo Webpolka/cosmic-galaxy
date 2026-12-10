@@ -1,0 +1,16 @@
+{
+  "name": "cosmic-galaxy",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "COSMIC GALAXY — a neon desktop arcade shooter built with Canvas 2D, Vite and PWA support.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5",
+    "vite-plugin-pwa": "^1.0.0"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "app": {
+    "presents": "Alyona Games presents",
+    "tagline": "The galaxy is calling its last pilot.",
+    "footer": "© 2026 Alyona Games · Cosmic Galaxy v1.0"
+  },
+  "menu": {
+    "play": "Start game",
+    "settings": "Settings",
+    "best": "Best score",
+    "last": "Last run",
+    "language": "Interface language"
+  },
+  "controls": {
+    "move": "Move",
+    "shoot": "Fire",
+    "missile": "Missile",
+    "pause": "Pause"
+  },
+  "hud": {
+    "score": "Score",
+    "best": "Best",
+    "fireMode": "Fire mode",
+    "mode1": "Standard",
+    "mode2": "Overdrive",
+    "mode3": "Maximum",
+    "missile": "Missiles",
+    "missileEmpty": "Empty",
+    "missileReady": "Ready",
+    "level": "Level",
+    "lives": "Lives",
+    "pause": "Pause",
+    "fullscreen": "Fullscreen",
+    "settings": "Settings"
+  },
+  "settings": {
+    "eyebrow": "System configuration",
+    "title": "Settings",
+    "language": "Language",
+    "languageDesc": "Game interface language",
+    "music": "Music",
+    "musicDesc": "Deep-space synth soundtrack",
+    "musicVolume": "Music volume",
+    "sfx": "Sound effects",
+    "sfxDesc": "Weapons, engines and explosions",
+    "sfxVolume": "Effects volume",
+    "audio": "Audio",
+    "general": "General",
+    "fullscreen": "Fullscreen",
+    "fullscreenDesc": "Expand the game to fill your screen",
+    "done": "Done",
+    "on": "On",
+    "off": "Off",
+    "persistNote": "Settings are stored locally on this device.",
+    "back": "Back"
+  },
+  "fullscreenHint": {
+    "eyebrow": "Controls",
+    "title": "Control recommendation",
+    "body1": "For the most accurate and comfortable mouse control, we recommend playing in fullscreen mode.",
+    "body2": "In windowed mode the mouse cursor can leave the browser window, which may occasionally cause control issues.",
+    "body3": "Press the \"Fullscreen\" button to expand the game to fill your screen.",
+    "gotIt": "Got it",
+    "fullscreen": "Fullscreen"
+  },
+  "pause": {
+    "eyebrow": "Flight suspended",
+    "title": "Paused",
+    "resume": "Resume",
+    "restart": "Restart",
+    "menu": "Main menu",
+    "hint": "Press ESC to resume"
+  },
+  "gameover": {
+    "eyebrow": "Mission terminated",
+    "title": "Game over",
+    "newRecord": "New record",
+    "score": "Final score",
+    "best": "Best score",
+    "level": "Level reached",
+    "retry": "Retry",
+    "menu": "Main menu",
+    "continue": "Continue ({count})",
+    "continueLast": "Last continue — make it count",
+    "continuesSpent": "All continues used"
+  },
+  "level": {
+    "sector": "Sector {n}",
+    "title": "Level {level}",
+    "ready": "Get ready",
+    "cleared": "Sector cleared",
+    "next": "Next sector"
+  },
+  "boss": {
+    "warning": "Warning",
+    "incoming": "Boss incoming"
+  },
+  "levelComplete": {
+    "eyebrow": "Boss destroyed",
+    "title": "Level {level} completed!",
+    "score": "Total score",
+    "missiles": "Missiles kept",
+    "next": "Start level {level}"
+  },
+  "notify": {
+    "extraLife": "Extra life!",
+    "extraLifeSub": "Score bonus",
+    "oneUp": "ONE UP!",
+    "oneUpSub": "Bonus life",
+    "missile": "Missile ready!",
+    "missileHint": "Left Ctrl — launch",
+    "maxLives": "Maximum lives"
+  },
+  "mobile": {
+    "eyebrow": "Desktop experience",
+    "title": "Desktop only",
+    "text": "COSMIC GALAXY is designed for desktop computers and laptops with a keyboard. Open the game on a larger screen to join the battle.",
+    "hint": "Keyboard required"
+  }
+}

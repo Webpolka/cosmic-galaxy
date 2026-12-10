@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="COSMIC GALAXY — a neon deep-space arcade shooter. Defend the galaxy, master the overdrive cannon and unleash the missile." />
+    <meta name="theme-color" content="#040817" />
+    <title>COSMIC GALAXY</title>
+    <link rel="icon" href="%BASE_URL%icons/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%icons/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="%BASE_URL%icons/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
+  </head>
+  <body>
+    <svg class="svg-defs" aria-hidden="true" focusable="false">
+      <symbol id="i-rocket" viewBox="0 0 24 24">
+        <path d="M12 1.6c2.7 2.5 4 6 4 9.9l3.5 4.4-4.6-.8L12 22.4l-2.9-7.3-4.6.8L8 11.5c0-3.9 1.3-7.4 4-9.9Z" />
+        <circle cx="12" cy="9.4" r="2.1" class="glyph-cut" />
+      </symbol>
+      <symbol id="i-missile" viewBox="0 0 24 44">
+        <path d="M12 1.6 19.4 16v15.4L12 42.4 4.6 31.4V16Z" />
+        <path d="M4.6 20.4 0.8 32.6l3.8-1.4Zm14.8 0 3.8 12.2-3.8-1.4Z" />
+      </symbol>
+      <symbol id="i-ship" viewBox="0 0 32 32">
+        <path d="M16 1.8 21 12l7.9 4.4-6.6 1.7L16 30.2l-6.3-12.1-6.6-1.7L11 12 16 1.8Z" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <rect x="6" y="4" width="4.4" height="16" rx="1.4" />
+        <rect x="13.6" y="4" width="4.4" height="16" rx="1.4" />
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24">
+        <path d="M4 9V5.4A1.4 1.4 0 0 1 5.4 4H9" fill="none" />
+        <path d="M15 4h3.6A1.4 1.4 0 0 1 20 5.4V9" fill="none" />
+        <path d="M20 15v3.6a1.4 1.4 0 0 1-1.4 1.4H15" fill="none" />
+        <path d="M9 20H5.4A1.4 1.4 0 0 1 4 18.6V15" fill="none" />
+      </symbol>
+      <symbol id="i-shrink" viewBox="0 0 24 24">
+        <path d="M9 4v3.6A1.4 1.4 0 0 1 7.6 9H4" fill="none" />
+        <path d="M15 4v3.6a1.4 1.4 0 0 0 1.4 1.4H20" fill="none" />
+        <path d="M20 15h-3.6a1.4 1.4 0 0 0-1.4 1.4V20" fill="none" />
+        <path d="M4 15h3.6a1.4 1.4 0 0 1 1.4 1.4V20" fill="none" />
+      </symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24">
+        <path d="M10.2 2.6a1.2 1.2 0 0 1 1.2-1h1.2a1.2 1.2 0 0 1 1.2 1l.35 2.75a4.6 4.6 0 0 1 1.9 1.1l2.65-.72a1.2 1.2 0 0 1 1.35.6l.6 1.04a1.2 1.2 0 0 1-.34 1.6l-2.3 1.55a4.65 4.65 0 0 1 0 2.2l2.3 1.54a1.2 1.2 0 0 1 .34 1.6l-.6 1.05a1.2 1.2 0 0 1-1.35.6l-2.65-.72a4.6 4.6 0 0 1-1.9 1.1L13.8 21.4a1.2 1.2 0 0 1-1.2 1h-1.2a1.2 1.2 0 0 1-1.2-1l-.35-2.75a4.6 4.6 0 0 1-1.9-1.1l-2.65.72a1.2 1.2 0 0 1-1.35-.6l-.6-1.05a1.2 1.2 0 0 1 .34-1.6l2.3-1.54a4.65 4.65 0 0 1 0-2.2l-2.3-1.55a1.2 1.2 0 0 1-.34-1.6l.6-1.04a1.2 1.2 0 0 1 1.35-.6l2.65.72a4.6 4.6 0 0 1 1.9-1.1Z" />
+        <circle cx="12" cy="12" r="3.1" class="glyph-cut" />
+      </symbol>
+    </svg>
+
+    <div class="app" id="app">
+      <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+      <div class="ambient-overlay" aria-hidden="true"></div>
+
+      <!-- ============================= MAIN MENU ============================= -->
+      <section class="screen screen--menu is-active" id="screen-menu" data-screen="menu">
+        <div class="lang-switch lang-switch--corner" role="group" aria-label="Language / Язык" data-i18n-aria="menu.language">
+          <button type="button" class="lang-switch__btn" data-lang="ru" aria-pressed="false">RU</button>
+          <button type="button" class="lang-switch__btn" data-lang="en" aria-pressed="false">EN</button>
+          <span class="lang-switch__glider" aria-hidden="true"></span>
+        </div>
+
+        <div class="menu-wrap">
+          <div class="title-block">
+            <div class="title-kicker">
+              <span class="title-kicker__line" aria-hidden="true"></span>
+              <span data-i18n="app.presents">Alyona Games presents</span>
+              <span class="title-kicker__line" aria-hidden="true"></span>
+            </div>
+            <h1 class="game-title" aria-label="Cosmic Galaxy">
+              <span class="game-title__cosmic" data-text="COSMIC">COSMIC</span>
+              <span class="game-title__galaxy" data-text="GALAXY">GALAXY</span>
+              <span class="game-title__spark game-title__spark--a" aria-hidden="true"></span>
+              <span class="game-title__spark game-title__spark--b" aria-hidden="true"></span>
+            </h1>
+            <p class="tagline" data-i18n="app.tagline">The galaxy is calling its last pilot.</p>
+          </div>
+
+          <div class="menu-panel">
+            <div class="menu-panel__glow" aria-hidden="true"></div>
+            <button type="button" class="btn btn--primary btn--lg" id="btn-play">
+              <span class="btn__deco" aria-hidden="true"></span>
+              <span data-i18n="menu.play">START GAME</span>
+            </button>
+            <button type="button" class="btn btn--ghost" id="btn-settings">
+              <span data-i18n="menu.settings">SETTINGS</span>
+            </button>
+
+            <div class="record-strip">
+              <div class="record-strip__item">
+                <span class="micro-label" data-i18n="menu.best">BEST SCORE</span>
+                <strong class="record-strip__value" id="menu-best">0</strong>
+              </div>
+              <span class="record-strip__sep" aria-hidden="true"></span>
+              <div class="record-strip__item">
+                <span class="micro-label" data-i18n="menu.last">LAST RUN</span>
+                <span class="record-strip__value record-strip__value--dim" id="menu-last">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-hint">
+            <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="controls.move">Move</span></span>
+            <span class="controls-hint__dot" aria-hidden="true"></span>
+            <span><kbd>Space</kbd> <span data-i18n="controls.shoot">Fire</span></span>
+            <span class="controls-hint__dot" aria-hidden="true"></span>
+            <span><kbd>L-Ctrl</kbd> <span data-i18n="controls.missile">Missile</span></span>
+            <span class="controls-hint__dot" aria-hidden="true"></span>
+            <span><kbd>Esc</kbd> <span data-i18n="controls.pause">Pause</span></span>
+          </div>
+        </div>
+
+        <footer class="menu-footer">
+          <span class="menu-footer__note" data-i18n="app.footer">© 2026 Alyona Games · Cosmic Galaxy v1.0</span>
+        </footer>
+      </section>
+
+      <!-- ============================= GAME ============================= -->
+      <section class="screen screen--game" id="screen-game" data-screen="game">
+        <div class="hud" id="hud">
+          <div class="hud__group hud__group--score">
+            <div class="hud-stat">
+              <span class="hud-stat__label" data-i18n="hud.score">SCORE</span>
+              <span class="hud-stat__value" id="hud-score">0</span>
+            </div>
+            <div class="hud-stat hud-stat--muted">
+              <span class="hud-stat__label" data-i18n="hud.best">BEST</span>
+              <span class="hud-stat__value" id="hud-best">0</span>
+            </div>
+          </div>
+
+          <div class="hud__group hud__group--weapon">
+            <div class="hud-weapon">
+              <span class="hud-stat__label" data-i18n="hud.fireMode">FIRE MODE</span>
+              <div class="fire-mode" id="fire-mode" data-mode="1">
+                <span class="fire-mode__bar"></span>
+                <span class="fire-mode__bar"></span>
+                <span class="fire-mode__bar"></span>
+                <span class="fire-mode__name" id="fire-mode-name" data-i18n="hud.mode1">STANDARD</span>
+              </div>
+            </div>
+            <div class="hud-missile" id="hud-missile">
+              <span class="hud-stat__label" data-i18n="hud.missile">MISSILE</span>
+              <div class="hud-missile__stock" id="hud-missile-stock" role="img" aria-label="Missiles: 0/2">
+                <svg class="missile-icon" aria-hidden="true"><use href="#i-missile" /></svg>
+                <svg class="missile-icon" aria-hidden="true"><use href="#i-missile" /></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud__group hud__group--status">
+            <div class="hud-stat hud-stat--level">
+              <span class="hud-stat__label" data-i18n="hud.level">LEVEL</span>
+              <span class="hud-stat__value" id="hud-level">1</span>
+            </div>
+            <div class="lives">
+              <span class="hud-stat__label" data-i18n="hud.lives">LIVES</span>
+              <div class="lives__icons" id="lives-icons"></div>
+            </div>
+            <div class="hud-controls" role="group" aria-label="Controls">
+              <button type="button" class="hud-btn" id="btn-hud-pause" data-i18n-aria="hud.pause" aria-label="Pause">
+                <svg class="icon icon--hud" aria-hidden="true"><use href="#i-pause" /></svg>
+              </button>
+              <button type="button" class="hud-btn" id="btn-hud-fullscreen" data-i18n-aria="hud.fullscreen" aria-label="Fullscreen" aria-pressed="false">
+                <svg class="icon icon--hud" id="icon-fullscreen-enter" aria-hidden="true"><use href="#i-expand" /></svg>
+                <svg class="icon icon--hud" id="icon-fullscreen-exit" aria-hidden="true" hidden><use href="#i-shrink" /></svg>
+              </button>
+              <button type="button" class="hud-btn" id="btn-hud-settings" data-i18n-aria="hud.settings" aria-label="Settings">
+                <svg class="icon icon--hud" aria-hidden="true"><use href="#i-gear" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <canvas id="game-canvas" aria-label="COSMIC GALAXY game field"></canvas>
+          <div class="stage__vignette" aria-hidden="true"></div>
+          <div class="stage__scanlines" aria-hidden="true"></div>
+
+          <div class="level-banner" id="level-banner" role="status" aria-live="polite">
+            <span class="level-banner__eyebrow" id="level-banner-eyebrow">SECTOR 01</span>
+            <strong class="level-banner__title" id="level-banner-title">LEVEL 1</strong>
+            <span class="level-banner__sub" id="level-banner-sub">GET READY</span>
+          </div>
+
+          <div class="toasts" id="toasts" aria-live="polite"></div>
+
+          <div class="overlay" id="pause-overlay" hidden>
+            <div class="overlay__backdrop" aria-hidden="true"></div>
+            <div class="panel pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+              <span class="micro-label" data-i18n="pause.eyebrow">FLIGHT SUSPENDED</span>
+              <h2 class="panel__title" id="pause-title" data-i18n="pause.title">PAUSED</h2>
+              <div class="panel__actions">
+                <button type="button" class="btn btn--primary" id="btn-resume">
+                  <span data-i18n="pause.resume">RESUME</span>
+                </button>
+                <button type="button" class="btn btn--ghost" id="btn-restart">
+                  <span data-i18n="pause.restart">RESTART</span>
+                </button>
+                <button type="button" class="btn btn--ghost" id="btn-pause-menu">
+                  <span data-i18n="pause.menu">MAIN MENU</span>
+                </button>
+              </div>
+              <p class="panel__hint" data-i18n="pause.hint">Press ESC to resume</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= LEVEL COMPLETE ========================= -->
+      <div class="overlay level-complete-overlay" id="level-complete-overlay" hidden>
+        <div class="overlay__backdrop" aria-hidden="true"></div>
+        <div class="panel level-complete-panel" role="dialog" aria-modal="true" aria-labelledby="level-complete-title">
+          <div class="level-complete-burst" aria-hidden="true"></div>
+          <span class="micro-label micro-label--success" data-i18n="levelComplete.eyebrow">BOSS DESTROYED</span>
+          <h2 class="level-complete-title" id="level-complete-title" data-i18n="levelComplete.title">LEVEL 1 COMPLETED!</h2>
+
+          <div class="results level-complete-results">
+            <div class="result-card">
+              <span class="micro-label" data-i18n="levelComplete.score">TOTAL SCORE</span>
+              <strong class="result-card__value" id="level-complete-score">0</strong>
+            </div>
+            <div class="result-card">
+              <span class="micro-label" data-i18n="levelComplete.missiles">MISSILES KEPT</span>
+              <strong class="result-card__value result-card__value--gold" id="level-complete-missiles">0</strong>
+            </div>
+          </div>
+
+          <div class="panel__actions settings-modal__actions level-complete-actions">
+            <button type="button" class="btn btn--primary btn--lg" id="btn-next-level">
+              <span data-i18n="levelComplete.next">START LEVEL 2</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================= GAME OVER ============================= -->
+      <section class="screen screen--gameover" id="screen-gameover" data-screen="gameover">
+        <div class="gameover-shell">
+          <div class="gameover-glow" aria-hidden="true"></div>
+          <span class="micro-label micro-label--danger" data-i18n="gameover.eyebrow">MISSION TERMINATED</span>
+          <h2 class="gameover-title" data-i18n="gameover.title">GAME OVER</h2>
+          <div class="badge badge--gold" id="new-record-badge" data-i18n="gameover.newRecord" hidden>NEW RECORD</div>
+
+          <div class="results">
+            <div class="result-card">
+              <span class="micro-label" data-i18n="gameover.score">FINAL SCORE</span>
+              <strong class="result-card__value" id="go-score">0</strong>
+            </div>
+            <div class="result-card">
+              <span class="micro-label" data-i18n="gameover.best">BEST SCORE</span>
+              <strong class="result-card__value result-card__value--gold" id="go-best">0</strong>
+            </div>
+            <div class="result-card">
+              <span class="micro-label" data-i18n="gameover.level">LEVEL REACHED</span>
+              <strong class="result-card__value" id="go-level">1</strong>
+            </div>
+          </div>
+
+          <div class="continue-block" id="continue-block">
+            <button type="button" class="btn btn--primary btn--lg btn--continue" id="btn-continue">
+              <span id="continue-label">CONTINUE (5)</span>
+            </button>
+            <span class="panel__hint" id="continue-hint" data-i18n="gameover.continueLast">LAST CONTINUE — MAKE IT COUNT</span>
+          </div>
+
+          <div class="panel__actions panel__actions--row">
+            <button type="button" class="btn btn--primary" id="btn-retry">
+              <span data-i18n="gameover.retry">RETRY</span>
+            </button>
+            <button type="button" class="btn btn--ghost" id="btn-gameover-menu">
+              <span data-i18n="gameover.menu">MAIN MENU</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= MOBILE GATE ============================= -->
+      <section class="screen screen--mobile" id="screen-mobile" data-screen="mobile">
+        <div class="mobile-shell">
+          <span class="studio-badge studio-badge--mobile">
+            <img src="%BASE_URL%images/logo.png" alt="Alyona Games" />
+          </span>
+          <span class="micro-label" data-i18n="mobile.eyebrow">DESKTOP EXPERIENCE</span>
+          <h2 class="screen-title" data-i18n="mobile.title">DESKTOP ONLY</h2>
+          <p class="mobile-text" data-i18n="mobile.text">
+            COSMIC GALAXY is designed for desktop computers and laptops with a keyboard. Open the game on a larger
+            screen to join the battle.
+          </p>
+          <div class="mobile-keys" aria-hidden="true">
+            <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>Space</kbd><kbd>L-Ctrl</kbd><kbd>Esc</kbd>
+          </div>
+          <p class="micro-label" data-i18n="mobile.hint">KEYBOARD REQUIRED</p>
+        </div>
+      </section>
+        <div class="overlay settings-overlay--app" id="settings-overlay" hidden>
+          <div class="overlay__backdrop" aria-hidden="true"></div>
+          <div class="panel settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+            <span class="micro-label" data-i18n="settings.eyebrow">SYSTEM CONFIGURATION</span>
+            <h2 class="panel__title settings-modal__title" id="settings-modal-title" data-i18n="settings.title">SETTINGS</h2>
+
+            <div class="settings-grid">
+              <section class="settings-group settings-group--audio" aria-label="Audio">
+                <span class="settings-group__label" data-i18n="settings.audio">Audio</span>
+
+                <div class="settings-audio">
+                  <div class="settings-channel">
+                    <div class="setting-row setting-row--compact">
+                      <div class="setting-row__text">
+                        <span class="setting-row__label" data-i18n="settings.music">Music</span>
+                        <span class="setting-row__desc" data-i18n="settings.musicDesc">Ambient synth soundtrack</span>
+                      </div>
+                      <div class="setting-row__control">
+                        <span class="state-text" id="modal-music-state">ON</span>
+                        <button type="button" class="toggle" id="modal-toggle-music" role="switch" aria-checked="true" aria-label="Music" data-i18n-aria="settings.music">
+                          <span class="toggle__thumb"></span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="setting-row setting-row--slider setting-row--compact">
+                      <div class="setting-row__text">
+                        <label class="setting-row__label" for="modal-music-volume" data-i18n="settings.musicVolume">Music volume</label>
+                      </div>
+                      <div class="slider-wrap">
+                        <input type="range" class="slider" id="modal-music-volume" min="0" max="100" step="1" value="45" />
+                        <span class="slider-value" id="modal-music-volume-value">45%</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="settings-channel">
+                    <div class="setting-row setting-row--compact">
+                      <div class="setting-row__text">
+                        <span class="setting-row__label" data-i18n="settings.sfx">Sound effects</span>
+                        <span class="setting-row__desc" data-i18n="settings.sfxDesc">Weapons, engines and explosions</span>
+                      </div>
+                      <div class="setting-row__control">
+                        <span class="state-text" id="modal-sfx-state">ON</span>
+                        <button type="button" class="toggle" id="modal-toggle-sfx" role="switch" aria-checked="true" aria-label="Sound effects" data-i18n-aria="settings.sfx">
+                          <span class="toggle__thumb"></span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="setting-row setting-row--slider setting-row--compact">
+                      <div class="setting-row__text">
+                        <label class="setting-row__label" for="modal-sfx-volume" data-i18n="settings.sfxVolume">Effects volume</label>
+                      </div>
+                      <div class="slider-wrap">
+                        <input type="range" class="slider" id="modal-sfx-volume" min="0" max="100" step="1" value="70" />
+                        <span class="slider-value" id="modal-sfx-volume-value">70%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-group settings-group--general" aria-label="General">
+                <span class="settings-group__label" data-i18n="settings.general">General</span>
+
+                <div class="settings-general">
+                  <div class="setting-row setting-row--compact">
+                    <div class="setting-row__text">
+                      <span class="setting-row__label" data-i18n="settings.language">Language</span>
+                      <span class="setting-row__desc" data-i18n="settings.languageDesc">Interface language</span>
+                    </div>
+                    <div class="segmented" role="group" aria-label="Language / Язык" data-i18n-aria="menu.language">
+                      <button type="button" class="segmented__btn" data-lang="ru">RU</button>
+                      <button type="button" class="segmented__btn" data-lang="en">EN</button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row setting-row--compact">
+                    <div class="setting-row__text">
+                      <span class="setting-row__label" data-i18n="settings.fullscreen">Fullscreen</span>
+                      <span class="setting-row__desc" data-i18n="settings.fullscreenDesc">Expand the game to fill your screen</span>
+                    </div>
+                    <div class="setting-row__control">
+                      <span class="state-text" id="modal-fullscreen-state">OFF</span>
+                      <button type="button" class="toggle toggle--fs" id="modal-toggle-fullscreen" role="switch" aria-checked="false" aria-label="Fullscreen" data-i18n-aria="settings.fullscreen">
+                        <span class="toggle__thumb"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="panel__actions settings-modal__actions">
+              <button type="button" class="btn btn--primary" id="btn-settings-close">
+                <span data-i18n="settings.done">DONE</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="overlay fullscreen-hint-overlay" id="fullscreen-hint-overlay" hidden>
+          <div class="overlay__backdrop" aria-hidden="true"></div>
+          <div class="panel fullscreen-hint-panel" role="dialog" aria-modal="true" aria-labelledby="fullscreen-hint-title">
+            <span class="micro-label" data-i18n="fullscreenHint.eyebrow">CONTROLS</span>
+            <h2 class="panel__title fullscreen-hint__title" id="fullscreen-hint-title" data-i18n="fullscreenHint.title">CONTROL RECOMMENDATION</h2>
+            <div class="fullscreen-hint__body">
+              <p data-i18n="fullscreenHint.body1">For the most accurate and comfortable mouse control, we recommend playing in fullscreen mode.</p>
+              <p data-i18n="fullscreenHint.body2">In windowed mode the mouse cursor can leave the browser window, which may occasionally cause control issues.</p>
+              <p data-i18n="fullscreenHint.body3">Press the "Fullscreen" button to expand the game to fill your screen.</p>
+            </div>
+            <div class="panel__actions panel__actions--row fullscreen-hint__actions">
+              <button type="button" class="btn btn--ghost" id="btn-fullscreen-hint-dismiss">
+                <span data-i18n="fullscreenHint.gotIt">GOT IT</span>
+              </button>
+              <button type="button" class="btn btn--primary" id="btn-fullscreen-hint-go">
+                <span data-i18n="fullscreenHint.fullscreen">FULLSCREEN</span>
+              </button>
+            </div>
+          </div>
+        </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
