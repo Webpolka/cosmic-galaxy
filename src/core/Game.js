@@ -161,6 +161,22 @@ export class Game {
     return true;
   }
 
+  /**
+   * Hold the simulation for a modal (e.g. the level-complete screen) without
+   * touching the soundtrack: the loop stops, but the music source keeps
+   * playing at the same volume and position, so the modal sits over silence
+   * never — and continuing to the next level needs no audio restart.
+   */
+  suspendForModal() {
+    if (!this.running || this.paused) return false;
+    this.paused = true;
+    this.input.clear();
+    cancelAnimationFrame(this.loopId);
+    this.loopId = 0;
+    this.render();
+    return true;
+  }
+
   resume() {
     if (!this.running || !this.paused) return false;
     this.paused = false;

@@ -425,7 +425,9 @@ function renderLevelComplete() {
 
 function handleLevelComplete(payload) {
   lastCompletion = payload;
-  game.pause();
+  // Hold the simulation for the victory modal without pausing the music:
+  // the track keeps playing over the modal and into the next level.
+  game.suspendForModal();
   pauseOverlay.hidden = true;
   settingsOverlay.hidden = true;
   renderLevelComplete();

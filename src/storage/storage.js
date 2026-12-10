@@ -16,8 +16,8 @@ export function defaultSettings() {
     lang: detectLanguage(),
     music: true,
     sfx: true,
-    musicVolume: 0.45,
-    sfxVolume: 0.7,
+    musicVolume: 0.2,
+    sfxVolume: 0.5,
   };
 }
 
@@ -66,8 +66,8 @@ export function saveSettings(settings) {
     lang: settings.lang,
     music: Boolean(settings.music),
     sfx: Boolean(settings.sfx),
-    musicVolume: clamp01(settings.musicVolume, 0.45),
-    sfxVolume: clamp01(settings.sfxVolume, 0.7),
+    musicVolume: clamp01(settings.musicVolume, 0.2),
+    sfxVolume: clamp01(settings.sfxVolume, 0.5),
   });
 }
 
