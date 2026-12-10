@@ -52,6 +52,34 @@
 
       <!-- ============================= MAIN MENU ============================= -->
       <section class="screen screen--menu is-active" id="screen-menu" data-screen="menu">
+        <a
+          class="universe-link"
+          href="https://webpolka.github.io/cosmic-games/"
+          data-i18n-aria="menu.universe"
+        >
+          <svg class="universe-link__arrow" viewBox="0 0 34 22" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="universe-arrow-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#a5f8ff" />
+                <stop offset="38%" stop-color="#5cecff" />
+                <stop offset="72%" stop-color="#3d7bff" />
+                <stop offset="100%" stop-color="#9a6bff" />
+              </linearGradient>
+            </defs>
+            <path
+              class="universe-link__arrow-body"
+              d="M12.5 2.2 2.8 10.2c-.6.5-.6 1.4 0 1.9l9.7 8c.7.6 1.8.1 1.8-.8v-5.2h15c1.1 0 2-.9 2-2V10.3c0-1.1-.9-2-2-2h-15V3.1c0-1-1.1-1.5-1.8-.9Z"
+              fill="url(#universe-arrow-grad)"
+            />
+            <path
+              class="universe-link__arrow-shine"
+              d="M12.5 2.2 2.8 10.2c-.6.5-.6 1.4 0 1.9l1 .8 9.5-8.2v-.6c0-1-1.1-1.5-1.8-.9Z"
+              fill="rgba(255,255,255,0.55)"
+            />
+          </svg>
+          <span class="universe-link__label" data-i18n="menu.universe">Go to Universe</span>
+        </a>
+
         <div class="lang-switch lang-switch--corner" role="group" aria-label="Language / Язык" data-i18n-aria="menu.language">
           <button type="button" class="lang-switch__btn" data-lang="ru" aria-pressed="false">RU</button>
           <button type="button" class="lang-switch__btn" data-lang="en" aria-pressed="false">EN</button>
@@ -275,6 +303,34 @@
 
       <!-- ============================= MOBILE GATE ============================= -->
       <section class="screen screen--mobile" id="screen-mobile" data-screen="mobile">
+        <a
+          class="universe-link universe-link--mobile-gate"
+          href="https://webpolka.github.io/cosmic-games/"
+          data-i18n-aria="menu.universe"
+        >
+          <svg class="universe-link__arrow" viewBox="0 0 34 22" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="universe-arrow-grad-mobile" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#a5f8ff" />
+                <stop offset="38%" stop-color="#5cecff" />
+                <stop offset="72%" stop-color="#3d7bff" />
+                <stop offset="100%" stop-color="#9a6bff" />
+              </linearGradient>
+            </defs>
+            <path
+              class="universe-link__arrow-body"
+              d="M12.5 2.2 2.8 10.2c-.6.5-.6 1.4 0 1.9l9.7 8c.7.6 1.8.1 1.8-.8v-5.2h15c1.1 0 2-.9 2-2V10.3c0-1.1-.9-2-2-2h-15V3.1c0-1-1.1-1.5-1.8-.9Z"
+              fill="url(#universe-arrow-grad-mobile)"
+            />
+            <path
+              class="universe-link__arrow-shine"
+              d="M12.5 2.2 2.8 10.2c-.6.5-.6 1.4 0 1.9l1 .8 9.5-8.2v-.6c0-1-1.1-1.5-1.8-.9Z"
+              fill="rgba(255,255,255,0.55)"
+            />
+          </svg>
+          <span class="universe-link__label" data-i18n="menu.universe">Go to Universe</span>
+        </a>
+
         <div class="mobile-shell">
           <h1 class="game-title mobile-title" aria-label="Cosmic Galaxy">
             <span class="game-title__cosmic" data-text="COSMIC">COSMIC</span>

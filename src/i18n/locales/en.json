@@ -9,7 +9,8 @@
     "settings": "Settings",
     "best": "Best score",
     "last": "Last run",
-    "language": "Interface language"
+    "language": "Interface language",
+    "universe": "Go to Universe"
   },
   "controls": {
     "move": "Move",
